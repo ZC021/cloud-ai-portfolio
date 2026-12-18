@@ -229,15 +229,15 @@
         <h3>Argo CD GitOps 안전 자동 배포 &amp; 1,900대 플릿 관측·보안 하드닝</h3>
         <span class="period">2026.12 · 격리 EKS 완료 기준 4건 실증 및 운영 플릿 작업</span>
       </div>
-      <div class="role">Argo CD 원본 코드 검증 · Python CI 20건 · Go 에이전트 하드닝 · 어드민 보안 감사</div>
+      <div class="role">Argo CD 원본 코드 검증 · Python CI 20건 · Go 웹쉘 보안 에이전트 · 침해 원인 규명·취약점 점검</div>
 
-      <p><b class="k">왜 시작했나</b>수동 kubectl 드리프트, 1,905대 중복 에이전트 과금, 인벤토리 불일치, 어드민 보안 공백 같은 운영 부채를 정리해야 했습니다.</p>
-      <p><b class="k">왜 이 방식인가</b>Argo CD 기본 selfHeal=true는 장기 시험 중 수동 설정을 덮어쓰므로 <strong>경로 한정 동기화(manifest-generate-paths) + selfHeal=false + CI 검사 20건</strong>으로 분리했습니다. 수집기 이중화는 NLB 대상 등록/해제가 3~6분 지연돼 <strong>포트별 전용 대상 그룹 가중치 전환(100:0↔0:100)</strong>을 설계했습니다.</p>
+      <p><b class="k">왜 시작했나</b>수동 kubectl 드리프트, 1,905대 중복 에이전트 과금, 대규모 웹셸 침해 정황 및 어드민 보안 공백 같은 운영·보안 부채를 정리해야 했습니다.</p>
+      <p><b class="k">왜 이 방식인가</b>Argo CD 기본 selfHeal=true는 장기 시험 중 수동 설정을 덮어쓰므로 <strong>경로 한정 동기화(manifest-generate-paths) + selfHeal=false + CI 검사 20건</strong>으로 분리했습니다. 웹셸 침해는 코드 패치 전 즉각 차단을 위해 ALB AWS WAF(정규화 + 정상 호출 IPSet)와 <strong>5분 주기 EventBridge+Lambda IPSet 자동 갱신</strong>을 구축했고, 호스트 보안 에이전트는 고객 트래픽 보호를 위해 무의존성 Go 바이너리(<code>nice 19</code>·<code>ionice idle</code>)와 수동 승인 격리(<code>auto_quarantine=false</code>)·15초 원격 복원 구조를 택했습니다.</p>
 
-      <p><b class="k">결과</b>Argo CD 완료 기준 4건(수동 변경 OutOfSync 보존, Git 변경 4분 40초 자동 반영, 경로 밖 무영향, 장기 시험 파드 62개 변화 0건)과 Python CI 검사 20건을 통과했습니다. 중복 CloudWatch Agent 1,905대 중지(월 $1,143 환산), Go 에이전트 경합 테스트 85건 통과·장애조치 60~70초(목표 180초)·48 MiB 제한 최고 9.80 MiB(OOM 0회), NAT Flow Logs 87% 절감 모델($186.98→$23.81/월), 통합 어드민 보안 전수 감사를 완료했습니다.</p>
+      <p><b class="k">결과</b>Argo CD 완료 기준 4건·Python CI 검사 20건 통과, 중복 CloudWatch Agent 1,905대 중지(월 $1,143 환산), Go 웹쉘·무결성 보안 에이전트 &amp; mTLS 콘솔(공식 체크섬 대조, 2단계 PHP 시그니처, <code>go test -race</code> 85건, 48 MiB 제한 최고 9.80 MiB), 관리자 API 접근통제 결함 규명·차단 및 ALB 직접 노출 점검, 통합 어드민 보안 감사·승인 테스트 환경 REST API 84개 라우트/저장형 XSS PoC 진단을 완료했습니다.</p>
 
       <div class="tags">
-        <span>Argo CD</span><span>Python CI</span><span>Go</span><span>Ansible</span><span>PrivateLink NLB</span><span>VPC Flow Logs</span><span>Private CA</span>
+        <span>Argo CD</span><span>Python CI</span><span>Go 1.21</span><span>mTLS</span><span>AWS WAF/Lambda</span><span>Ansible</span><span>nuclei/semgrep</span><span>VPC Flow Logs</span>
       </div>
     </article>
   </section>
